@@ -109,6 +109,7 @@
 
 (add-to-list 'trusted-content "~/code/rad/goimapnotify/")
 (add-to-list 'trusted-content "~/code/rad/rust/too-many-linked-lists/")
+(add-to-list 'trusted-content "~/code/rad/inconcluso/")
 
 ;; email — extensions for mu4e
 (load-file (expand-file-name "email.el" backpack-user-dir))
