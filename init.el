@@ -34,6 +34,7 @@
  dape
  (org-remark info eww)
  pdf
+ treemacs
 
  :checkers
  spellchecking
@@ -110,6 +111,7 @@
 (add-to-list 'trusted-content "~/code/rad/goimapnotify/")
 (add-to-list 'trusted-content "~/code/rad/rust/too-many-linked-lists/")
 (add-to-list 'trusted-content "~/code/rad/inconcluso/")
+(add-to-list 'trusted-content "~/code/github.com/elzorrorebelde/remedy/")
 
 ;; email — extensions for mu4e
 (load-file (expand-file-name "email.el" backpack-user-dir))
