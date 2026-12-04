@@ -190,3 +190,61 @@ Purchases and sent transfers add, received transfers subtract."
             (goto-char (point-min))
             (org-table-align))
           (pop-to-buffer buf))))))
+
+;; Ocultar el «banner» que Richard Stallman agrega a todos sus correos:
+;;
+;;   [[[ To any NSA and FBI agents reading my email: please consider    ]]]
+;;   [[[ whether defending the US Constitution against all enemies,     ]]]
+;;   [[[ foreign or domestic, requires you to follow Snowden's example. ]]]
+;;
+;; También se esconden cuando vienen citados en una respuesta ("[[[ fro …"
+;; con el prefijo "> "), y las líneas en blanco del bloque (que en una cita
+;; pueden ser un ">" solitario).
+;;
+;; Como `mu4e-view-mode' se activa antes de que el cuerpo del mensaje
+;; esté en el búfer, el efecto se aplica desde `mu4e-view-rendered-hook'.
+(with-eval-after-load "mu4e-view"
+  (defcustom my/mu4e-hidden-banner-regexp
+    "^[ \t]*\\(?:>[ \t]*\\)*\\[\\[\\[.*\\]\\]\\][ \t]*$"
+    "Regexp de las líneas de «banner» que esconde `my/mu4e-hide-banners'.
+El prefijo de cita `> ' es opcional, así que el banner también se esconde
+cuando aparece citado en una respuesta."
+    :type 'regexp
+    :group 'mu4e-view)
+
+  (defun my/mu4e-hide-banners (&rest _)
+    "Esconder los banners «[[[ ... ]]]» del mensaje que se está viendo."
+    (when (derived-mode-p 'mu4e-view-mode)
+      (remove-overlays (point-min) (point-max) 'my/mu4e-banner t)
+      (save-excursion
+        (goto-char (point-min))
+        (while (re-search-forward my/mu4e-hidden-banner-regexp nil t)
+          (let ((beg (match-beginning 0))
+                (end (min (point-max) (1+ (line-end-position)))))
+            ;; el banner son varias líneas seguidas: se esconden todas con un
+            ;; solo overlay, junto con las líneas en blanco que le siguen,
+            ;; para no dejar un hueco en el medio
+            (goto-char end)
+            (while (and (not (eobp))
+                        (or (looking-at-p my/mu4e-hidden-banner-regexp)
+                            (looking-at-p "[ \t]*\\(?:>[ \t]*\\)*$")))
+              (forward-line 1)
+              (setq end (point)))
+            (let ((ov (make-overlay beg end)))
+              (overlay-put ov 'my/mu4e-banner t)
+              ;; `mu4e-overlay' es la propiedad que mu4e limpia al re-renderizar
+              (overlay-put ov 'mu4e-overlay t)
+              (overlay-put ov 'invisible t))
+            (goto-char end))))))
+
+  (defun my/mu4e-toggle-banners ()
+    "Mostrar u ocultar los banners «[[[ ... ]]]» del mensaje actual."
+    (interactive)
+    (if (seq-some (lambda (ov) (overlay-get ov 'my/mu4e-banner))
+                  (overlays-in (point-min) (point-max)))
+        (progn (remove-overlays (point-min) (point-max) 'my/mu4e-banner t)
+               (message "Banners visibles"))
+      (my/mu4e-hide-banners)
+      (message "Banners ocultos")))
+
+  (add-hook 'mu4e-view-rendered-hook #'my/mu4e-hide-banners))
