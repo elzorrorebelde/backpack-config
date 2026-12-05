@@ -129,3 +129,6 @@
 	"marginalia.org")))
 
   (setq org-remark-notes-file-name #'zorro/org-remark-notes-file))
+
+(with-eval-after-load "consult"
+  (global-set-key (kbd "C-c s") #'consult-line))
