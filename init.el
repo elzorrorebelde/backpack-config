@@ -112,6 +112,8 @@
 (add-to-list 'trusted-content "~/code/rad/goimapnotify/")
 (add-to-list 'trusted-content "~/code/rad/rust/too-many-linked-lists/")
 (add-to-list 'trusted-content "~/code/rad/inconcluso/")
+(add-to-list 'trusted-content "~/code/rad/indomito/")
+(add-to-list 'trusted-content "~/code/rad/super-fuerte/")
 (add-to-list 'trusted-content "~/code/github.com/elzorrorebelde/remedy/")
 (add-to-list 'trusted-content "~/Documentos/U/UNED/tareas/")
 
