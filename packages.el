@@ -32,3 +32,12 @@
 (leaf activity-watch-mode
   :ensure (activity-watch-mode :host github :repo "pauldub/activity-watch-mode")
   :global-minor-mode global-activity-watch-mode)
+
+(leaf hl-todo
+  :ensure (hl-todo :host github :repo "tarsius/hl-todo")
+  :setq
+  (hl-todo-keyword-faces . '(("TODO"  . "#FF0000")
+			     ("FIXME" . "#ff0080")
+			     ("NOTE"  . "#00FF00")
+			     ("HACK"  . "#ffff00")))
+  :global-minor-mode global-hl-todo-mode)
