@@ -136,3 +136,28 @@
 
 (with-eval-after-load "consult"
   (global-set-key (kbd "C-c s") #'consult-line))
+
+;; ─── pgtk: que el daemon nunca abra X11 ──────────────────────────────────
+;;
+;; El daemon es `emacs-pgtk' (Wayland nativo), pero el backend GDK se elige
+;; UNA sola vez: al crear el primer frame.  Quien decide es el `-display'
+;; que envia el `emacsclient', y emacsclient lo saca de su propio entorno:
+;; si no ve `WAYLAND_DISPLAY' usa `DISPLAY' (`:0'), el daemon abre la
+;; conexion X11 (Xwayland) y se queda asi hasta reiniciarlo.  Esa
+;; combinacion (pgtk sobre X11) no esta soportada: Emacs lo avisa con un
+;; dialogo ("pure-GTK interface under the X Window System") y de fondo hay
+;; crashes al transferir selecciones grandes y problemas de teclado.
+;;
+;; Ya paso una vez: un `emacsclient' invocado sin `WAYLAND_DISPLAY' (via
+;; `$EDITOR', ver modules/home/emacs/default.nix en dotfiles) dejo el
+;; daemon anclado a :0.  El arreglo de sistema evita ese camino conocido,
+;; pero la unica garantia solida esta aqui: el daemon siempre conoce su
+;; propio display y ningun cliente puede cambiarselo.
+(with-eval-after-load 'server
+  (defun zorro/server-wayland-display (orig display &rest args)
+    "Crear frames en el display Wayland del daemon, ignorando el del cliente.
+Si el daemon no tiene `WAYLAND_DISPLAY' se respeta lo que pida el cliente."
+    (apply orig (or (getenv "WAYLAND_DISPLAY") display) args))
+
+  (advice-add 'server-create-window-system-frame :around
+              #'zorro/server-wayland-display))
