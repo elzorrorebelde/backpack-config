@@ -9,7 +9,13 @@
 
   ;; (man "mu-query") -- para saber más sobre las consultas con mu
   (setq mu4e-bookmarks
-	`((:name "Sin leer"
+	`(
+	  ;; Bridge está en modo "Split addresses": cada dirección de Proton es
+	  ;; una cuenta mbsync aparte. Este marcador une las cinco bandejas.
+	  (:name "INBOX unificado"
+		 :key ?i
+		 :query ,(mu4e-make-query '(maildir (one-of "/principal/Inbox" "/hey/Inbox" "/pmme/Inbox" "/protonmail/Inbox" "/protonme/Inbox"))))
+	  (:name "Sin leer"
 		 :key ?u
 		 :query ,(mu4e-make-query `(and (flag unread) (not ,email-query-maildir-trash) (not ,email-query-mailing-lists))))
 	  (:name "Listas de correo"
@@ -48,7 +54,19 @@
 	    :c-name "jorgearaya.dev"
 	    :maildir "hey"
 	    :mail "hey@jorgearaya.dev"
-	    :sig "Jorge Araya\nFreelance Software Engineer — https://jorgearaya.dev")))
+	    :sig "Jorge Araya\nFreelance Software Engineer — https://jorgearaya.dev")
+	  ,(backpack/mu4e-easy-context
+	    :c-name "pm.me"
+	    :maildir "pmme"
+	    :mail "jorgearaya@pm.me")
+	  ,(backpack/mu4e-easy-context
+	    :c-name "protonmail.com"
+	    :maildir "protonmail"
+	    :mail "jorgearaya@protonmail.com")
+	  ,(backpack/mu4e-easy-context
+	    :c-name "proton.me"
+	    :maildir "protonme"
+	    :mail "jorgearaya@proton.me")))
 
   (defun my/mu4e--html-to-text (html)
     "Convert the HTML string HTML to plain text."
