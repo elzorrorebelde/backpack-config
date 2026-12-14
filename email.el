@@ -12,9 +12,18 @@
 	`(
 	  ;; Bridge está en modo "Split addresses": cada dirección de Proton es
 	  ;; una cuenta mbsync aparte. Este marcador une las cinco bandejas.
-	  (:name "INBOX unificado"
+	  (:name "bandeja de entrada unificado"
 		 :key ?i
-		 :query ,(mu4e-make-query '(maildir (one-of "/principal/Inbox" "/hey/Inbox" "/pmme/Inbox" "/protonmail/Inbox" "/protonme/Inbox"))))
+		 :query ,(mu4e-make-query
+			   `(and (maildir (one-of
+					   "/principal/Inbox"
+					   "/hey/Inbox"
+					   "/pmme/Inbox"
+					   "/protonmail/Inbox"
+					   "/protonme/Inbox"
+					   "/gmail/Inbox"
+					   "/yahoo/Inbox"))
+				 (not ,email-query-mailing-lists))))
 	  (:name "Sin leer"
 		 :key ?u
 		 :query ,(mu4e-make-query `(and (flag unread) (not ,email-query-maildir-trash) (not ,email-query-mailing-lists))))
@@ -37,7 +46,7 @@
 
   (setq mu4e-contexts
 	`(,(backpack/mu4e-easy-context
-	    :c-name "personal"
+	    :c-name "principal"
 	    :maildir "principal"
 	    :mail "jorge@esavara.cr"
 	    :sig "Jorge Araya\n\nContacto:\n Telegram: t.me/shackra · Signal: Shackra.28")
@@ -51,20 +60,20 @@
 	    :maildir "yahoo"
 	    :mail "jorgejavieran@yahoo.com.mx")
 	  ,(backpack/mu4e-easy-context
-	    :c-name "jorgearaya.dev"
+	    :c-name "hey"
 	    :maildir "hey"
 	    :mail "hey@jorgearaya.dev"
 	    :sig "Jorge Araya\nFreelance Software Engineer — https://jorgearaya.dev")
 	  ,(backpack/mu4e-easy-context
-	    :c-name "pm.me"
+	    :c-name "largo (principal)"
 	    :maildir "pmme"
 	    :mail "jorgearaya@pm.me")
 	  ,(backpack/mu4e-easy-context
-	    :c-name "protonmail.com"
+	    :c-name "completo (principal)"
 	    :maildir "protonmail"
 	    :mail "jorgearaya@protonmail.com")
 	  ,(backpack/mu4e-easy-context
-	    :c-name "proton.me"
+	    :c-name "me (proton.me, principal)"
 	    :maildir "protonme"
 	    :mail "jorgearaya@proton.me")))
 
