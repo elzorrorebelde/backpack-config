@@ -5,7 +5,13 @@
  ;; Your init file should contain only one such instance.
  ;; If there is more than one, they won't work right.
  '(safe-local-variable-values
-   '((typst-ts-indent-offset . 2) (jinx-languages . "en")
+   '((eval when
+	   (and buffer-file-name
+		(string-equal
+		 (file-name-nondirectory buffer-file-name)
+		 "header.txt"))
+	   (setq-local require-final-newline nil))
+     (typst-ts-indent-offset . 2) (jinx-languages . "en")
      (:yaml
       (:format (:enable t) :validate t :hover t :completion t :schemas
 	       (:https://www.schemastore.org/github-workflow.json
