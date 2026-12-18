@@ -187,6 +187,21 @@ WIDTH entero (columnas) o float entre 0.0 y 1.0 (fracción del ancho)."
 (setq org-outline-path-complete-in-steps nil)
 (setq org-refile-allow-creating-parent-nodes 'confirm)
 
+;; ─── Vista de agenda agrupada (C-c a a) ───────────────────────────────────
+;; La agenda semanal de Org (`org-agenda-list') sólo muestra entradas con
+;; fecha (citas, SCHEDULED, DEADLINE); las tareas sin fecha no salen y, si no
+;; hay nada con fecha, el buffer sale vacío y no hay nada que agrupar.  Este
+;; comando propio en la tecla "a" (la de `C-c a a') junta las dos cosas y las
+;; pasa por `org-super-agenda-groups':
+;;   - bloque `agenda': la semana con lo que tenga fecha (citas, plazos)
+;;   - bloque `alltodo': todas las tareas abiertas, que es donde se lucen los
+;;     grupos "En verificación", "Esperando", "Pendiente", "Prioridad A"…
+;; El resto del despachador (`C-c a t', `C-c a L', etc.) sigue igual.
+(setq org-agenda-custom-commands
+      '(("a" "Agenda semanal + tareas (agrupada)"
+         ((agenda "" ((org-agenda-overriding-header "Semana")))
+          (alltodo "" ((org-agenda-overriding-header "Tareas")))))))
+
 (global-set-key (kbd "C-c a") #'org-agenda)
 (global-set-key (kbd "C-c c") #'org-capture)
 (global-set-key (kbd "C-c l") #'org-store-link)
