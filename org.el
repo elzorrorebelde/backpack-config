@@ -66,6 +66,28 @@
         ;; cualquier otro estado
         (t :background "#8087a0" :foreground "#282c34")))
 
+;; ─── org-modern: símbolos ──────────────────────────────────────────────────
+;; Encabezados: chevrones finos de Nerd Fonts en el nivel 1 (Iosevka Nerd Font
+;; Mono tiene los glifos) y ángulos pequeños para niveles más hondos.  La lista
+;; por defecto trae "⯈" (U+2BD8), que no existe en Iosevka, así que se
+;; reemplaza completa.
+(setq org-modern-fold-stars
+      '(("󰅂" . "󰅀")   ; nivel 1: plegado / abierto
+        ("›" . "⌄")     ; nivel 2
+        ("›" . "⌄")))    ; nivel 3+
+
+;; Casillas de verificación: ☑ / ⊘ / ☐
+(setq org-modern-checkbox
+      '((?X . "☑")
+        (?- . "⊘")
+        (?\s . "☐")))
+
+;; Prioridades [#A] => ◆  [#B] => ◇  [#C] => ·
+(setq org-modern-priority
+      '((?A . "◆")
+        (?B . "◇")
+        (?C . "·")))
+
 (setq org-log-done 'time)
 (setq org-log-into-drawer t)
 
