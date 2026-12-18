@@ -88,6 +88,16 @@
         (?B . "◇")
         (?C . "·")))
 
+;; Los símbolos de org-modern (estrellas de encabezado, casillas, prioridades)
+;; se dibujan con la cara `org-modern-symbol', que no fija familia.  En buffers
+;; Org con `mixed-pitch-mode' (activo en el gear `org') el default es
+;; variable-pitch ("Iosevka Comfy"), que no trae los iconos Nerd Font, y Emacs
+;; los pinta como cajas con el código hex ("0F0 140").  Fijarle la familia
+;; monoespaciada con los iconos lo resuelve.
+(with-eval-after-load 'org-modern
+  (set-face-attribute 'org-modern-symbol nil
+                      :family "Iosevka Nerd Font Mono"))
+
 (setq org-log-done 'time)
 (setq org-log-into-drawer t)
 
