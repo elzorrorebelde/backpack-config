@@ -49,28 +49,28 @@
 ;; `org-todo', un solo color para todo lo no-finalizado).  Para que cada estado
 ;; conserve su color, la misma paleta se declara aquí; `org-modern--todo'
 ;; consulta `org-modern-todo-faces' antes de caer en `org-modern-todo'.
+;;
+;; Las etiquetas usan fondo oscuro (tinte del tono) y letra clara del tono, no
+;; al revés: la cara `hl-line' / `region' va en un overlay y su :background
+;; pisa el fondo de la cara del texto, así que con fondo claro + letra oscura
+;; las letras quedaban negras sobre el fondo oscuro de la línea actual.
 (setq org-modern-todo-faces
       '(;; Flujo de tareas
-        ("PENDIENTE"  :background "#ff9e64" :foreground "#282c34")
-        ("VERIFICAR"  :background "#e0af68" :foreground "#282c34" :slant italic)
-        ("ESPERAR"    :background "#7dcfff" :foreground "#282c34")
-        ("DETENIDO"   :background "#565f89" :foreground "#c0caf5" :slant italic)
-        ("FINALIZADO" :background "#9ece6a" :foreground "#282c34")
-        ("DELEGADO"   :background "#bb9af7" :foreground "#282c34")
+        ("PENDIENTE"  :background "#4a2f20" :foreground "#ff9e64")
+        ("VERIFICAR"  :background "#463a20" :foreground "#e0af68" :slant italic)
+        ("ESPERAR"    :background "#1f3d4a" :foreground "#7dcfff")
+        ("DETENIDO"   :background "#2e3345" :foreground "#9aa5ce" :slant italic)
+        ("FINALIZADO" :background "#2e4023" :foreground "#9ece6a")
+        ("DELEGADO"   :background "#3a2f4d" :foreground "#bb9af7")
         ;; Decisión
-        ("OKAY" :background "#c678dd" :foreground "#282c34")
-        ("SÍ"   :background "#73daca" :foreground "#282c34")
-        ("NO"   :background "#f7768e" :foreground "#282c34")
+        ("OKAY" :background "#3f2a44" :foreground "#c678dd")
+        ("SÍ"   :background "#1f403d" :foreground "#73daca")
+        ("NO"   :background "#4a2a33" :foreground "#f7768e")
         ;; Notas
-        ("NOTE" :background "#8087a0" :foreground "#282c34" :slant italic)
+        ("NOTE" :background "#2f3340" :foreground "#8087a0" :slant italic)
         ;; cualquier otro estado
-        (t :background "#8087a0" :foreground "#282c34")))
+        (t :background "#2f3340" :foreground "#8087a0")))
 
-;; ─── org-modern: símbolos ──────────────────────────────────────────────────
-;; Encabezados: chevrones finos de Nerd Fonts en el nivel 1 (Iosevka Nerd Font
-;; Mono tiene los glifos) y ángulos pequeños para niveles más hondos.  La lista
-;; por defecto trae "⯈" (U+2BD8), que no existe en Iosevka, así que se
-;; reemplaza completa.
 (setq org-modern-fold-stars
       '(("󰅂" . "󰅀")   ; nivel 1: plegado / abierto
         ("›" . "⌄")     ; nivel 2
