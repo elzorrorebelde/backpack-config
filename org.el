@@ -27,20 +27,22 @@
         ;; Notas (solo estado final)
         (sequence "|" "NOTE")))
 
+;; Paleta para fondo oscuro (doom-one): un tono por estado, con estilo
+;; (peso/cursiva) para los que comparten familia de color.
 (setq org-todo-keyword-faces
       '(;; Flujo de tareas
-        ("PENDIENTE"  . (:foreground "orange"         :weight bold))
-        ("VERIFICAR"  . (:foreground "gold"           :weight bold))
-        ("ESPERAR"    . (:foreground "deep sky blue"  :weight bold))
-        ("DETENIDO"   . (:foreground "gray50"         :weight bold))
-        ("FINALIZADO" . (:foreground "forest green"   :weight bold))
-        ("DELEGADO"   . (:foreground "medium purple"  :weight bold))
+        ("PENDIENTE"  . (:foreground "#ff9e64" :weight bold))                 ; naranja
+        ("VERIFICAR"  . (:foreground "#e0af68" :weight bold :slant italic))   ; ámbar
+        ("ESPERAR"    . (:foreground "#7dcfff" :weight bold))                 ; cielo
+        ("DETENIDO"   . (:foreground "#565f89" :slant italic))               ; gris azulado
+        ("FINALIZADO" . (:foreground "#9ece6a" :weight bold))                 ; verde
+        ("DELEGADO"   . (:foreground "#bb9af7" :weight bold))                 ; violeta
         ;; Decisión
-        ("OKAY" . (:foreground "spring green" :weight bold))
-        ("SÍ"   . (:foreground "green3"       :weight bold))
-        ("NO"   . (:foreground "red3"         :weight bold))
+        ("OKAY" . (:foreground "#c678dd" :weight bold))                       ; magenta
+        ("SÍ"   . (:foreground "#73daca" :weight bold))                       ; turquesa
+        ("NO"   . (:foreground "#f7768e" :weight bold))                       ; rojo
         ;; Notas
-        ("NOTE" . (:foreground "gray50"       :slant italic))))
+        ("NOTE" . (:foreground "#8087a0" :slant italic))))
 
 (setq org-log-done 'time)
 (setq org-log-into-drawer t)
