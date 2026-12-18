@@ -105,7 +105,7 @@
 (setq org-agenda-files (list (expand-file-name "todo.org" org-directory)
                              (expand-file-name "inbox.org" org-directory)))
 (setq org-agenda-span 'week)
-(setq org-agenda-start-on-weekday 1) ; la semana empieza el lunes
+(setq org-agenda-start-on-weekday 0) ; la semana empieza el domingo
 (setq org-agenda-window-setup 'current-window)
 (setq org-agenda-follow-indirect t)
 (setq org-clock-mode-line-total 'today)

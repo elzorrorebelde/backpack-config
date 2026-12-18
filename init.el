@@ -95,6 +95,12 @@
 ;; mis plantillas de tempel estan en un solo archivo
 (setq tempel-path (expand-file-name "templates" backpack-user-dir))
 
+;; Sin barras de desplazamiento (verticales ni horizontales) en ningun frame.
+;; Los gears de Backpack solo quitan menu y tool bar; la barra vertical viene
+;; activa por defecto en frames graficos (`scroll-bar-mode' vale `right').
+(scroll-bar-mode -1)
+(horizontal-scroll-bar-mode -1)
+
 (set-face-attribute 'default nil :family "Iosevka Nerd Font Mono" :height 160)
 
 ;; Fuente variable (para textos con variable-pitch)
