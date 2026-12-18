@@ -44,6 +44,28 @@
         ;; Notas
         ("NOTE" . (:foreground "#8087a0" :slant italic))))
 
+;; El gear `org' activa `global-org-modern-mode', que embellece los TODO como
+;; etiquetas y pisa la cara del keyword con `org-modern-todo' (heredada de
+;; `org-todo', un solo color para todo lo no-finalizado).  Para que cada estado
+;; conserve su color, la misma paleta se declara aquí; `org-modern--todo'
+;; consulta `org-modern-todo-faces' antes de caer en `org-modern-todo'.
+(setq org-modern-todo-faces
+      '(;; Flujo de tareas
+        ("PENDIENTE"  :background "#ff9e64" :foreground "#282c34")
+        ("VERIFICAR"  :background "#e0af68" :foreground "#282c34" :slant italic)
+        ("ESPERAR"    :background "#7dcfff" :foreground "#282c34")
+        ("DETENIDO"   :background "#565f89" :foreground "#c0caf5" :slant italic)
+        ("FINALIZADO" :background "#9ece6a" :foreground "#282c34")
+        ("DELEGADO"   :background "#bb9af7" :foreground "#282c34")
+        ;; Decisión
+        ("OKAY" :background "#c678dd" :foreground "#282c34")
+        ("SÍ"   :background "#73daca" :foreground "#282c34")
+        ("NO"   :background "#f7768e" :foreground "#282c34")
+        ;; Notas
+        ("NOTE" :background "#8087a0" :foreground "#282c34" :slant italic)
+        ;; cualquier otro estado
+        (t :background "#8087a0" :foreground "#282c34")))
+
 (setq org-log-done 'time)
 (setq org-log-into-drawer t)
 
