@@ -41,6 +41,9 @@
  spellchecking
 
  :editing
+ ;; shell - no hay soporte LSP?
+ shell
+
  ;; C
  (c lsp)
  make
@@ -83,7 +86,7 @@
  markdown
 
  ;; org-mode y amigos
- (org roam)
+ (org roam noter)
 
  :config
  (default no-splash hide-tool-bar hide-menu-bar))
@@ -102,8 +105,6 @@
 ;; Fuente de símbolos
 (set-fontset-font t 'symbol (font-spec :family "JuliaMono"))
 
-;;(setq org-roam-directory (file-truename "~/Documentos/org"))
-
 ;; Ajustes para anvil.el
 (setq anvil-mu4e-from "jorge@esavara.cr")
 (setq anvil-mu4e-allow-send t)
@@ -114,6 +115,7 @@
 (add-to-list 'trusted-content "~/code/rad/inconcluso/")
 (add-to-list 'trusted-content "~/code/rad/indomito/")
 (add-to-list 'trusted-content "~/code/rad/super-fuerte/")
+(add-to-list 'trusted-content "~/code/rad/calabozo/")
 (add-to-list 'trusted-content "~/code/github.com/elzorrorebelde/remedy/")
 (add-to-list 'trusted-content "~/Documentos/U/UNED/tareas/")
 
@@ -124,6 +126,9 @@
 
 ;; Instapaper — guardar URLs
 (load-file (expand-file-name "instapaper.el" backpack-user-dir))
+
+;; Org-mode — agenda, captura, babel y roam
+(load-file (expand-file-name "org.el" backpack-user-dir))
 
 (with-eval-after-load 'org-remark
   (defun zorro/org-remark-notes-file ()

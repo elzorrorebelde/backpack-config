@@ -1,0 +1,110 @@
+;;; org.el --- configuración personal de Org-mode -*- lexical-binding: t; -*-
+;;
+;; Cargado desde init.el con `load-file'.  Como Org todavía no está cargado
+;; cuando corre este archivo, todos los `setq' de abajo fijan la config antes
+;; de que Org (y org-roam) se carguen por primera vez.
+
+;; ─── Rutas ────────────────────────────────────────────────────────────────
+(setq org-directory (expand-file-name "~/Documentos/org"))
+(setq org-default-notes-file (expand-file-name "inbox.org" org-directory))
+(setq org-archive-location "%s_archive::") ; archivo hermano <archivo>_archive.org
+(setq org-roam-directory (expand-file-name "~/Documentos/roam"))
+(setq org-roam-dailies-directory "daily")
+(setq org-noter-notes-search-path (list (expand-file-name "~/Documentos/org/notes/")))
+
+;; ─── Tareas: estados TODO en español ──────────────────────────────────────
+;;
+;; Recuperados de la config vieja de Doom.  Se agregan letras de selección
+;; rápida (p, x) a los dos estados que no las tenían; el significado de cada
+;; estado no cambia.
+(setq org-todo-keywords
+      ;; Flujo de tareas
+      '((sequence "PENDIENTE(p)" "VERIFICAR(v/!)" "ESPERAR(e)" "DETENIDO(x)"
+                  "|"
+                  "FINALIZADO(f/!)" "DELEGADO(d@/!)")
+        ;; Decisión (solo estados finales)
+        (sequence "|" "OKAY(o)" "SÍ(y)" "NO(n)")
+        ;; Notas (solo estado final)
+        (sequence "|" "NOTE")))
+
+(setq org-todo-keyword-faces
+      '(;; Flujo de tareas
+        ("PENDIENTE"  . (:foreground "orange"         :weight bold))
+        ("VERIFICAR"  . (:foreground "gold"           :weight bold))
+        ("ESPERAR"    . (:foreground "deep sky blue"  :weight bold))
+        ("DETENIDO"   . (:foreground "gray50"         :weight bold))
+        ("FINALIZADO" . (:foreground "forest green"   :weight bold))
+        ("DELEGADO"   . (:foreground "medium purple"  :weight bold))
+        ;; Decisión
+        ("OKAY" . (:foreground "spring green" :weight bold))
+        ("SÍ"   . (:foreground "green3"       :weight bold))
+        ("NO"   . (:foreground "red3"         :weight bold))
+        ;; Notas
+        ("NOTE" . (:foreground "gray50"       :slant italic))))
+
+(setq org-log-done 'time)
+(setq org-log-into-drawer t)
+
+;; ─── Agenda ───────────────────────────────────────────────────────────────
+(setq org-agenda-files (list (expand-file-name "todo.org" org-directory)
+                             (expand-file-name "inbox.org" org-directory)))
+(setq org-agenda-span 'week)
+(setq org-agenda-start-on-weekday 1) ; la semana empieza el lunes
+(setq org-agenda-window-setup 'current-window)
+(setq org-agenda-follow-indirect t)
+(setq org-clock-mode-line-total 'today)
+
+(setq org-refile-targets '((org-agenda-files :maxlevel . 3)))
+(setq org-refile-use-outline-path 'file)
+(setq org-outline-path-complete-in-steps nil)
+(setq org-refile-allow-creating-parent-nodes 'confirm)
+
+(global-set-key (kbd "C-c a") #'org-agenda)
+(global-set-key (kbd "C-c c") #'org-capture)
+(global-set-key (kbd "C-c l") #'org-store-link)
+
+;; ─── Captura ──────────────────────────────────────────────────────────────
+(setq org-capture-templates
+      `(("t" "Tarea" entry
+         (file+headline ,(expand-file-name "inbox.org" org-directory) "Tareas")
+         "* PENDIENTE %?\n"
+         :empty-lines 1)
+        ("n" "Nota" entry
+         (file+headline ,(expand-file-name "inbox.org" org-directory) "Notas")
+         "* %?\n"
+         :empty-lines 1)
+        ("e" "Evento/cita" entry
+         (file+headline ,(expand-file-name "inbox.org" org-directory) "Agenda")
+         "* PENDIENTE %?\n%^T\n"
+         :empty-lines 1)))
+
+;; ─── Babel / literate programming ─────────────────────────────────────────
+;; El gear `ob-org' agrega `(org . t)' con `append' cuando Org carga, así que
+;; esta lista inicial se conserva.
+;; Nota: `ob-C' cubre C y C++ (`C++' no tiene archivo ob-cpp propio).
+(setq org-babel-load-languages '((emacs-lisp . t)
+                                 (shell      . t)
+                                 (python     . t)
+                                 (C          . t)
+                                 (js         . t)
+                                 (latex      . t)
+                                 (sql        . t)))
+(setq org-confirm-babel-evaluate nil)
+(setq org-src-preserve-indentation t)
+
+;; ─── org-roam ─────────────────────────────────────────────────────────────
+;; Los bindings (C-c n ...), el autosync, `org-roam-node-display-template' y
+;; `consult-org-roam' ya vienen de los gears de Backpack.
+(setq org-roam-capture-templates
+      `(("d" "Nota" plain
+         (file+head "%<%Y%m%d%H%M%S>-${slug}.org"
+                    "#+title: ${title}\n")
+         :unnarrowed t)
+        ("c" "Concepto/área" plain
+         (file+head "%<%Y%m%d%H%M%S>-${slug}.org"
+                    "#+title: ${title}\n#+filetags: :concepto:\n")
+         :unnarrowed t)))
+
+(setq org-roam-dailies-capture-templates
+      '(("d" "Diario" entry
+         (file+head "%<%Y-%m-%d>.org" "#+title: %<%Y-%m-%d>\n"))))
