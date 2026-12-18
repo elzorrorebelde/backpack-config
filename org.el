@@ -98,6 +98,78 @@
   (set-face-attribute 'org-modern-symbol nil
                       :family "Iosevka Nerd Font Mono"))
 
+;; ─── olivetti: ancho del cuerpo y márgenes ────────────────────────────────
+;; El gear `:editing org' activa `olivetti-mode' en Org.  Lo que se ve como
+;; márgenes laterales lo decide `olivetti-body-width': entero = columnas,
+;; float 0.0-1.0 = fracción del ancho de la ventana.
+;;
+;; Dos trampas de olivetti hacían que "cambiar el ancho no cambiara nada":
+;; 1. Sólo recalcula los márgenes cuando cambia el tamaño de la ventana (o el
+;;    text-scale), no cuando tocas las variables.  Los watchers de abajo
+;;    reaplican los márgenes en cuanto se tocan.
+;; 2. `olivetti-body-width' es buffer-local: `setq' dentro de un buffer (o
+;;    `olivetti-set-width', C-c |) deja ese buffer con valor local propio y
+;;    ya no sigue el valor global.  `zorro/olivetti-set-width' (sustituye a
+;;    C-c |) fija el valor global y limpia los restos locales.
+;;
+;; `olivetti-margin-width' sólo se usa con `olivetti-style' = fancy, y sólo
+;; reparte el hueco entre margen y fringe (con doom-one los dos son del
+;; mismo color, así que el ancho visible no cambia).
+(setq olivetti-style 'fancy
+      olivetti-margin-width 10)
+(setq-default olivetti-body-width 0.618033988749)
+
+(defvar zorro/olivetti--rebalancing nil
+  "Guarda contra recursión: `olivetti-set-window' puede hacer setq del ancho.")
+(defvar zorro/olivetti--timer nil
+  "Timer pendiente de reajuste (los watchers corren antes del setq).")
+
+(defun zorro/olivetti-rebalance ()
+  "Reaplicar los márgenes de olivetti en las ventanas que lo tengan activo."
+  (setq zorro/olivetti--timer nil)
+  (unless zorro/olivetti--rebalancing
+    (let ((zorro/olivetti--rebalancing t))
+      (dolist (win (window-list nil 'no-minibuf))
+        (with-current-buffer (window-buffer win)
+          (when (bound-and-true-p olivetti-mode)
+            (olivetti-set-window win)))))))
+
+(defun zorro/olivetti--rebalance-soon ()
+  "Programar `zorro/olivetti-rebalance' para el próximo ciclo de timers.
+Los watchers de variables se llaman antes de que el valor cambie, así que
+reajustar ahí mismo usaría el valor viejo; de paso agrupa varios cambios."
+  (unless (timerp zorro/olivetti--timer)
+    (setq zorro/olivetti--timer
+          (run-with-timer 0 nil #'zorro/olivetti-rebalance))))
+
+(defun zorro/olivetti--on-var-change (&rest _)
+  "Watcher/advice: reajustar los márgenes de olivetti en cuanto se pueda."
+  (zorro/olivetti--rebalance-soon))
+
+(defun zorro/olivetti-set-width (width)
+  "Fijar `olivetti-body-width' en todas partes y reajustar los márgenes.
+WIDTH entero (columnas) o float entre 0.0 y 1.0 (fracción del ancho)."
+  (interactive (list (read-number "Ancho del cuerpo de olivetti: "
+                                  (default-value 'olivetti-body-width))))
+  (setq-default olivetti-body-width width)
+  (dolist (buf (buffer-list))
+    (when (local-variable-p 'olivetti-body-width buf)
+      (with-current-buffer buf (kill-local-variable 'olivetti-body-width))))
+  (zorro/olivetti-rebalance)
+  (message "Ancho del cuerpo de olivetti: %s" width))
+
+(with-eval-after-load 'olivetti
+  ;; C-c | de olivetti es buffer-local; el nuestro manda en todos lados.
+  (define-key olivetti-mode-map (kbd "C-c |") #'zorro/olivetti-set-width)
+  ;; Tocar las variables (setq, setq-default, customize) no reajusta nada;
+  ;; estos watchers lo hacen.  Además los `:set' de `olivetti-style' y
+  ;; `olivetti-margin-width' limpian las ventanas con
+  ;; `olivetti-reset-all-windows', así que se reajusta también ahí.
+  (dolist (var '(olivetti-body-width olivetti-margin-width olivetti-style))
+    (add-variable-watcher var #'zorro/olivetti--on-var-change))
+  (advice-add 'olivetti-reset-all-windows :after
+              #'zorro/olivetti--on-var-change))
+
 (setq org-log-done 'time)
 (setq org-log-into-drawer t)
 
