@@ -41,3 +41,29 @@
 			     ("NOTE"  . "#00FF00")
 			     ("HACK"  . "#ffff00")))
   :global-minor-mode global-hl-todo-mode)
+
+(leaf org-super-agenda
+  :doc "Agrupa los ítems de la agenda de Org en secciones"
+  :url "https://github.com/alphapapa/org-super-agenda"
+  :when (gearp! :editing org)
+  ;; Carga Org al requerirse, así que se difiere a que exista `org-agenda'
+  ;; (la primera vez que se invoca la agenda). `:ensure' se expande antes de
+  ;; `:after': el paquete se encola igual y sólo se difiere la configuración.
+  :after org-agenda
+  :ensure (org-super-agenda :host github :repo "alphapapa/org-super-agenda"
+                            :ref "fb20ad9c8a9705aa05d40751682beae2d094e0fe")
+  :require org-super-agenda
+  :setq
+  (org-super-agenda-groups
+   . '((:discard (:todo ("FINALIZADO" "DELEGADO" "DETENIDO"
+                        "OKAY" "SÍ" "NO" "NOTE")))
+       (:name "Citas"           :time-grid t)
+       (:name "Vencido"         :deadline past)
+       (:name "Para hoy"        :scheduled today :deadline today)
+       (:name "Prioridad A"     :priority "A")
+       (:name "Próximos 7 días" :scheduled future :deadline future)
+       (:name "En verificación" :todo "VERIFICAR")
+       (:name "Esperando"       :todo "ESPERAR")
+       (:name "Pendiente"       :todo "PENDIENTE")))
+  :config
+  (org-super-agenda-mode 1))
