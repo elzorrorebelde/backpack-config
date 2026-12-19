@@ -5,12 +5,12 @@
 ;; de que Org (y org-roam) se carguen por primera vez.
 
 ;; ─── Rutas ────────────────────────────────────────────────────────────────
-(setq org-directory (expand-file-name "~/Documentos/org"))
+(setq org-directory (file-truename "~/Documentos/org"))
 (setq org-default-notes-file (expand-file-name "inbox.org" org-directory))
 (setq org-archive-location "%s_archive::") ; archivo hermano <archivo>_archive.org
-(setq org-roam-directory (expand-file-name "~/Documentos/roam"))
+(setq org-roam-directory (file-truename "~/Documentos/roam"))
 (setq org-roam-dailies-directory "daily")
-(setq org-noter-notes-search-path (list (expand-file-name "~/Documentos/org/notes/")))
+(setq org-noter-notes-search-path (list (file-truename "~/Documentos/org/notes/")))
 
 ;; ─── Tareas: estados TODO en español ──────────────────────────────────────
 ;;
@@ -224,14 +224,7 @@ WIDTH entero (columnas) o float entre 0.0 y 1.0 (fracción del ancho)."
 ;; ─── Babel / literate programming ─────────────────────────────────────────
 ;; El gear `ob-org' agrega `(org . t)' con `append' cuando Org carga, así que
 ;; esta lista inicial se conserva.
-;; Nota: `ob-C' cubre C y C++ (`C++' no tiene archivo ob-cpp propio).
-(setq org-babel-load-languages '((emacs-lisp . t)
-                                 (shell      . t)
-                                 (python     . t)
-                                 (C          . t)
-                                 (js         . t)
-                                 (latex      . t)
-                                 (sql        . t)))
+
 (setq org-confirm-babel-evaluate nil)
 (setq org-src-preserve-indentation t)
 
