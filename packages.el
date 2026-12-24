@@ -67,3 +67,32 @@
        (:name "Pendiente"       :todo "PENDIENTE")))
   :config
   (org-super-agenda-mode 1))
+
+(leaf multiple-cursors
+  :doc "Varios cursores: editar a la vez todas las coincidencias"
+  :url "https://github.com/magnars/multiple-cursors.el"
+  :ensure t
+  :setq
+  (mc/list-file . `,(expand-file-name "mc-lists.el" backpack-state-dir))
+  ;; Todo bajo C-c v: en `emacsclient -nw' no llegan C->, C-<, C-S-c ni C-'.
+  ;; Se sale con C-g o <return>; para un salto de línea dentro del modo: C-j.
+  ;; Para martillar: C-c v n repetido, o C-c v m y luego las flechas.
+  :bind
+  (("C-c v n" . mc/mark-next-like-this)
+   ("C-c v p" . mc/mark-previous-like-this)
+   ("C-c v w" . mc/mark-next-like-this-word)
+   ("C-c v a" . mc/mark-all-like-this)
+   ("C-c v d" . mc/mark-all-dwim)
+   ("C-c v m" . mc/mark-more-like-this-extended)
+   ("C-c v s" . mc/skip-to-next-like-this)
+   ("C-c v u" . mc/unmark-next-like-this)
+   ("C-c v e" . mc/edit-lines)
+   ("C-c v b" . mc/edit-beginnings-of-lines)
+   ("C-c v f" . mc/edit-ends-of-lines)
+   ("C-c v i" . mc/insert-numbers)
+   ("C-c v v" . mc/vertical-align-with-space)
+   ("C-c v h" . mc-hide-unmatched-lines-mode)
+   ("C-c v r" . set-rectangular-region-anchor)
+   ("C-c v o" . mc/sort-regions)
+   ("C-c v R" . mc/reverse-regions)
+   ("C-S-<mouse-1>" . mc/add-cursor-on-click)))
