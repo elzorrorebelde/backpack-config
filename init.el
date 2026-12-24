@@ -111,6 +111,9 @@
 ;; Fuente de símbolos
 (set-fontset-font t 'symbol (font-spec :family "JuliaMono"))
 
+;; Ajustes visuales (mode-line sin costuras + línea de acento)
+(load-file (expand-file-name "ui.el" backpack-user-dir))
+
 ;; Ajustes para anvil.el
 (setq anvil-mu4e-from "jorge@esavara.cr")
 (setq anvil-mu4e-allow-send t)
