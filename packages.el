@@ -16,6 +16,20 @@
   (("C-c b b" . calibredb)
    ("C-c b B" . calibredb-switch-library)))
 
+(leaf nov
+  :doc "Lector de EPUB con tabla de contenidos, enlaces Org, marcadores y anotaciones"
+  :url "https://depp.brause.cc/nov.el/"
+  :ensure (nov :host github :repo "wasamasa/nov.el"
+               :ref "fa3887970ebde430aaf8a39dbf801566238c0973")
+  :mode ("\\.epub\\'" . nov-mode)
+  :doctor ("unzip" . ("extrae los archivos EPUB" 'required))
+  ;; Sin relleno fijo al renderizar: `visual-line-mode' (y los márgenes de
+  ;; olivetti) ajustan el texto al ancho de la ventana.
+  :setq
+  (nov-text-width . t)
+  :hook
+  (nov-mode-hook . visual-line-mode))
+
 (leaf rustel-mode
   :load-path backpack-user-dir
   :mode ("\\.\\(?:strudel\\|rustel\\)\\'" . rustel-mode)

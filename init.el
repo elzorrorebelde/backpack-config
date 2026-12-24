@@ -33,7 +33,7 @@
  (eldoc box)
  (dired icons)
  dape
- (org-remark info eww)
+ (org-remark info eww nov)
  pdf
  treemacs
 
@@ -138,6 +138,9 @@
 
 ;; Org-mode — agenda, captura, babel y roam
 (load-file (expand-file-name "org.el" backpack-user-dir))
+
+;; EPUB — lectura con nov.el
+(load-file (expand-file-name "nov.el" backpack-user-dir))
 
 (with-eval-after-load 'org-remark
   (defun zorro/org-remark-notes-file ()
