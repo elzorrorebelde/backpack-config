@@ -13,7 +13,7 @@
   (setq calibredb-db-dir
         (expand-file-name "metadata.db" calibredb-root-dir))
   :bind
-  (("C-c b b" . calibredb-search)
+  (("C-c b b" . calibredb)
    ("C-c b B" . calibredb-switch-library)))
 
 (leaf rustel-mode
