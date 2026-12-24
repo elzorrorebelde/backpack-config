@@ -1,3 +1,21 @@
+(leaf calibredb
+  :doc "Cliente de Calibre (calibredb) para Emacs"
+  :url "https://github.com/chenyanming/calibredb.el"
+  :ensure t
+  :setq
+  (calibredb-root-dir . "~/Documentos/Biblioteca de calibre")
+  (calibredb-library-alist
+   . '(("~/Documentos/Biblioteca de calibre" (name . "Calibre"))))
+  (calibredb-format-nerd-icons . t)
+  (calibredb-size-show . t)
+  :config
+  ;; el archivo de la base de datos vive dentro de la biblioteca
+  (setq calibredb-db-dir
+        (expand-file-name "metadata.db" calibredb-root-dir))
+  :bind
+  (("C-c b b" . calibredb-search)
+   ("C-c b B" . calibredb-switch-library)))
+
 (leaf rustel-mode
   :load-path backpack-user-dir
   :mode ("\\.\\(?:strudel\\|rustel\\)\\'" . rustel-mode)
