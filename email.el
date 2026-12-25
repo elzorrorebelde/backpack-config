@@ -11,7 +11,7 @@
   (setq mu4e-bookmarks
 	`(
 	  ;; Bridge está en modo "Split addresses": cada dirección de Proton es
-	  ;; una cuenta mbsync aparte. Este marcador une las cinco bandejas.
+	  ;; una cuenta mbsync aparte. Este marcador une todas las bandejas.
 	  (:name "bandeja de entrada unificado"
 		 :key ?i
 		 :query ,(mu4e-make-query
@@ -21,6 +21,7 @@
 					   "/pmme/Inbox"
 					   "/protonmail/Inbox"
 					   "/protonme/Inbox"
+					   "/deshackra/Inbox"
 					   "/gmail/Inbox"
 					   "/yahoo/Inbox"))
 				 (not ,email-query-mailing-lists))))
@@ -75,7 +76,11 @@
 	  ,(backpack/mu4e-easy-context
 	    :c-name "me (proton.me, principal)"
 	    :maildir "protonme"
-	    :mail "jorgearaya@proton.me")))
+	    :mail "jorgearaya@proton.me")
+	  ,(backpack/mu4e-easy-context
+	    :c-name "deshackra"
+	    :maildir "deshackra"
+	    :mail "elcorreo@deshackra.com")))
 
   (defun my/mu4e--html-to-text (html)
     "Convert the HTML string HTML to plain text."
