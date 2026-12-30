@@ -173,6 +173,13 @@ WIDTH entero (columnas) o float entre 0.0 y 1.0 (fracción del ancho)."
 (setq org-log-done 'time)
 (setq org-log-into-drawer t)
 
+;; ─── Visibilidad inicial: todo replegado (menos cajones ocultos) ──────────
+;; Org 9.8 arranca con `org-startup-folded' = `showeverything', que ignora
+;; `org-cycle-hide-drawer-startup' (t por defecto) y deja los cajones
+;; :PROPERTIES: a la vista.  Con t (= `overview') se abre con solo las
+;; cabeceras de nivel 1 visibles y los cajones plegados.
+(setq org-startup-folded t)
+
 ;; ─── Agenda ───────────────────────────────────────────────────────────────
 (setq org-agenda-files (list (expand-file-name "todo.org" org-directory)
                              (expand-file-name "inbox.org" org-directory)))
@@ -182,11 +189,44 @@ WIDTH entero (columnas) o float entre 0.0 y 1.0 (fracción del ancho)."
 (setq org-agenda-follow-indirect t)
 (setq org-clock-mode-line-total 'today)
 
+;; `org-refile-targets': el car de cada entrada debe ser una lista de
+;; archivos, o un símbolo cuyo valor/función lo sea.  `org-roam-directory'
+;; es una cadena con un DIRECTORIO: Org la envuelve en una lista de un
+;; elemento, abre ese "archivo" (termina en Dired) y falla con "Major mode
+;; in refile target buffer ... must be `org-mode'".  `org-roam-list-files'
+;; devuelve la lista real de notas .org bajo `org-roam-directory'.
 (setq org-refile-targets '((org-agenda-files :maxlevel . 3)
-			   (org-roam-directory :maxlevel . 5)))
-(setq org-refile-use-outline-path 'file)
+			   (org-roam-list-files :maxlevel . 5)))
+;; `org-refile-use-outline-path' sólo admite un criterio de nombre (file,
+;; full-file-path, buffer-name o title), no una combinación.  Con 'title el
+;; candidato es el título de la nota y no se ve de dónde sale; para no
+;; perderlo, se anota cada candidato en el minibuffer con la carpeta padre
+;; del archivo (atenuada, detrás del nombre).
+(setq org-refile-use-outline-path 'title)
 (setq org-outline-path-complete-in-steps nil)
 (setq org-refile-allow-creating-parent-nodes 'confirm)
+
+(defun zorro/org-refile-annotation (candidate)
+  "Carpeta padre del archivo al que pertenece el candidato CANDIDATE."
+  (let* ((key (replace-regexp-in-string "/\\'" "" candidate))
+         (file (nth 1 (assoc key org-refile-target-table))))
+    (when (stringp file)
+      (let* ((dir (file-name-as-directory (file-name-directory (expand-file-name file))))
+             (root (and (bound-and-true-p org-roam-directory)
+                        (file-name-as-directory
+                         (expand-file-name org-roam-directory))))
+             (parent (file-name-nondirectory (directory-file-name dir))))
+        (unless (equal dir root)
+          (concat "  " (propertize parent 'face 'shadow)))))))
+
+(defun zorro/org-refile--annotate-location (orig &rest args)
+  "Añade `zorro/org-refile-annotation' a la selección de destino de refile."
+  (let ((completion-extra-properties
+         (append completion-extra-properties
+                 (list :annotation-function #'zorro/org-refile-annotation))))
+    (apply orig args)))
+(advice-add 'org-refile-get-location :around
+            #'zorro/org-refile--annotate-location)
 
 ;; ─── Vista de agenda agrupada (C-c a a) ───────────────────────────────────
 ;; La agenda semanal de Org (`org-agenda-list') sólo muestra entradas con
