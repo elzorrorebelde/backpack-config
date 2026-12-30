@@ -182,7 +182,8 @@ WIDTH entero (columnas) o float entre 0.0 y 1.0 (fracción del ancho)."
 (setq org-agenda-follow-indirect t)
 (setq org-clock-mode-line-total 'today)
 
-(setq org-refile-targets '((org-agenda-files :maxlevel . 3)))
+(setq org-refile-targets '((org-agenda-files :maxlevel . 3)
+			   (org-roam-directory :maxlevel . 5)))
 (setq org-refile-use-outline-path 'file)
 (setq org-outline-path-complete-in-steps nil)
 (setq org-refile-allow-creating-parent-nodes 'confirm)
@@ -232,15 +233,104 @@ WIDTH entero (columnas) o float entre 0.0 y 1.0 (fracción del ancho)."
 ;; Los bindings (C-c n ...), el autosync, `org-roam-node-display-template' y
 ;; `consult-org-roam' ya vienen de los gears de Backpack.
 (setq org-roam-capture-templates
-      `(("d" "Nota" plain
-         (file+head "%<%Y%m%d%H%M%S>-${slug}.org"
-                    "#+title: ${title}\n")
+      `(("d" "Nota" plain "%?"
+         :target (file+head "%<%Y%m%d%H%M%S>-${slug}.org"
+                            "#+title: ${title}\n")
          :unnarrowed t)
-        ("c" "Concepto/área" plain
-         (file+head "%<%Y%m%d%H%M%S>-${slug}.org"
-                    "#+title: ${title}\n#+filetags: :concepto:\n")
+        ("c" "Concepto/área" plain "%?"
+         :target (file+head "%<%Y%m%d%H%M%S>-${slug}.org"
+                            "#+title: ${title}\n#+filetags: :concepto:\n")
          :unnarrowed t)))
 
 (setq org-roam-dailies-capture-templates
       '(("d" "Diario" entry
-         (file+head "%<%Y-%m-%d>.org" "#+title: %<%Y-%m-%d>\n"))))
+         "* %?\n"
+         :target (file+head "%<%Y-%m-%d>.org" "#+title: %<%Y-%m-%d>\n"))))
+
+;; ─── org-noter × org-roam: empate de notas por sha256 ─────────────────────
+;; La integración de fábrica empata las notas con el documento por la ruta
+;; absoluta guardada en :NOTER_DOCUMENT:, así que mover o renombrar el PDF
+;; rompe la sesión.  Aquí fijamos además el sha256 del documento en la nota
+;; (:NOTER_HASH:) y empatamos por hash primero; la ruta queda como fallback
+;; para notas anteriores.
+
+(defun backpack-org-noter--doc-sha256 (doc-path)
+  "Hash sha256 (hex) del documento DOC-PATH.
+Se lee en bruto (`insert-file-contents-literally') para que el hash sea
+byte-exacto y no dependa de codificación ni de detección de modo."
+  (with-temp-buffer
+    (insert-file-contents-literally doc-path)
+    (secure-hash 'sha256 (current-buffer))))
+
+(defun backpack-org-noter--find-notes-file-by-hash (hash)
+  "Archivo .org del primer nodo org-roam con :NOTER_HASH: = HASH."
+  (caar (org-roam-db-query
+         [:select [file] :from nodes
+          :where (like properties $r1) :limit 1]
+         (format "%%NOTER_HASH%%%s%%" hash))))
+
+(defun backpack-org-noter--find-heading-by-hash (hash)
+  "Posición en el buffer actual del encabezado con :NOTER_HASH: = HASH."
+  (let ((pos nil))
+    (org-with-point-at (point-min)
+      (while (and (not pos)
+                  (re-search-forward (org-re-property "NOTER_HASH") nil t))
+        (when (string= (match-string 3) hash)
+          (setq pos (point)))))
+    pos))
+
+(defun backpack-org-noter-create-session-from-document (&optional _arg doc-path)
+  "Hook para `org-noter-create-session-from-document-hook'.
+Variante de `org-noter--create-session-from-document-file-supporting-org-roam'
+que empata las notas por el sha256 del documento (:NOTER_HASH:) y usa
+:NOTER_DOCUMENT: solo como fallback para notas sin hash."
+  (require 'org-noter-org-roam)
+  (let* ((hash (backpack-org-noter--doc-sha256 doc-path))
+         (notes-file (or (backpack-org-noter--find-notes-file-by-hash hash)
+                         (car (org-noter--find-existing-node-for-document doc-path))
+                         (org-noter--get-filename-interactively))))
+    (with-current-buffer (find-file-noselect notes-file)
+      (let ((pos (or (backpack-org-noter--find-heading-by-hash hash)
+                     (org-noter--find-top-level-heading-for-document-path doc-path))))
+        (unless pos
+          (setq pos (org-noter--create-notes-heading
+                     (file-name-base doc-path) doc-path))
+          (org-entry-put nil "NOTER_HASH" hash)
+          (save-buffer))
+        (goto-char pos)
+        (org-noter)))
+    t))
+
+(defun backpack-org-noter-migrate-hash-property ()
+  "Añade :NOTER_HASH: a todo encabezado con :NOTER_DOCUMENT: que carezca de él.
+Para migrar notas creadas antes del empate por hash; idempotente."
+  (interactive)
+  (require 'org-noter-org-roam)
+  (let ((missing 0))
+    (dolist (file (mapcar #'caar (org-roam-db-query
+                                  [:select :distinct [file] :from nodes
+                                   :where (like properties $r1)]
+                                  "%NOTER_DOCUMENT%")))
+      (with-current-buffer (find-file-noselect file)
+        (org-with-point-at (point-min)
+          (while (re-search-forward (org-re-property "NOTER_DOCUMENT") nil t)
+            (let ((doc (org-entry-get nil "NOTER_DOCUMENT")))
+              (when (and doc (not (org-entry-get nil "NOTER_HASH")))
+                (if (file-exists-p (expand-file-name doc))
+                    (org-entry-put nil "NOTER_HASH"
+                                   (backpack-org-noter--doc-sha256
+                                    (expand-file-name doc)))
+                  (setq missing (1+ missing))
+                  (message "PDF no encontrado para %s: %s"
+                           (org-entry-get nil "ITEM") doc))))))
+        (save-buffer)))
+    (message "backpack-org-noter: %d encabezados sin PDF accesible" missing)))
+
+;; Se registra cuando org-noter ya está cargado (el leaf de Backpack carga la
+;; integración de fábrica de org-roam en su :defer-config).
+(with-eval-after-load 'org-noter
+  (add-hook 'org-noter-create-session-from-document-hook
+            #'backpack-org-noter-create-session-from-document)
+  (load-file (expand-file-name "org-noter-inline.el"
+                               (or (bound-and-true-p backpack-user-dir)
+                                   "~/.backpack.d"))))
