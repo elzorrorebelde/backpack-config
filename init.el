@@ -86,7 +86,7 @@
  markdown
 
  ;; org-mode y amigos
- (org roam noter)
+ (org roam noter -centered)
 
  :config
  (default no-splash hide-tool-bar hide-menu-bar))
