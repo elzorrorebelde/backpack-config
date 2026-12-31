@@ -48,6 +48,43 @@
   :url "https://www.gnus.org/"
   :config
   (global-set-key (kbd "C-c N") #'gnus)
+  (defun zorro/gnus-toggle-thread ()
+    "Muestra u oculta el subárbol del hilo en la línea actual."
+    (interactive)
+    (unless (gnus-summary-show-thread)
+      (gnus-summary-hide-thread)))
+  ;; `TAB' en el resumen de Gnus (por defecto es `gnus-summary-button-forward').
+  ;; `gnus-sum' se carga al entrar en el resumen, no al cargar `gnus'.
+  (with-eval-after-load 'gnus-sum
+    (define-key gnus-summary-mode-map (kbd "<tab>") #'zorro/gnus-toggle-thread))
+  (defun gnus-user-format-function-age (header)
+    "Edad compacta del artículo, o su fecha si tiene más de 4 semanas.
+Reciente: 47m, 5h, 7d, 3w. Antiguo: AAAA-MM-DD.
+Se usa como `%u&age;' en `gnus-summary-line-format'."
+    (let ((date (gnus-date-get-time (or (mail-header-date header) ""))))
+      (if (or (not (consp date))
+              (< (string-to-number (format-time-string "%Y" date)) 1990))
+          "????-??-??"
+        (let ((secs (float-time (time-subtract (current-time) date))))
+          (cond
+           ;; Fecha futura (reloj torcido) o más de 4 semanas: fecha entera.
+           ((or (< secs 60) (> secs (* 28 86400)))
+            (format-time-string "%Y-%m-%d" date))
+           ((< secs 3600)  (format "%dm" (floor (/ secs 60))))
+           ((< secs 86400) (format "%dh" (floor (/ secs 3600))))
+           ((< secs (* 7 86400)) (format "%dd" (floor (/ secs 86400))))
+           (t (format "%dw" (floor (/ secs (* 7 86400))))))))))
+  ;; Si la fuente no puede dibujar los glifos del árbol (terminal cutre),
+  ;; vuelve al árbol ASCII de Gnus. Va en `:config' porque el `:setq' de
+  ;; la hoja se evalúa antes.
+  (unless (and (char-displayable-p ?├) (char-displayable-p ?▸))
+    (setq gnus-sum-thread-tree-root "> "
+          gnus-sum-thread-tree-false-root "> "
+          gnus-sum-thread-tree-single-indent ""
+          gnus-sum-thread-tree-vertical "| "
+          gnus-sum-thread-tree-indent "  "
+          gnus-sum-thread-tree-leaf-with-other "+-> "
+          gnus-sum-thread-tree-single-leaf "\\-> "))
   ;; Gnus viene incluido en Emacs: no lleva `:ensure'.
   :setq
   ;; Servidor Usenet principal (Eweka): NNTP sobre TLS en el puerto 563.
@@ -66,6 +103,32 @@
   ;; Con `some' no hay lista de la que deducir grupos nuevos; evita que Gnus
   ;; pregunte en cada arranque.
   (gnus-check-new-newsgroups . nil)
+  ;; Oculta (expulsa del resumen) los artículos con puntuación < -999, es decir,
+  ;; los que casan con las reglas de spam de ~/News/all.SCORE. Sin esto, Gnus
+  ;; sólo los marcaría como leídos.
+  (gnus-summary-expunge-below . -999)
+  ;; Árbol de hilos con glifos de dibujo de líneas (estilo kremvax). Todos
+  ;; miden 2 columnas para que las guías de los distintos niveles cuadren.
+  ;; La raíz lleva `▸ '; `""' (cadena vacía, no nil) quita el glifo en los
+  ;; hilos de un solo artículo.
+  (gnus-sum-thread-tree-root . "▸ ")
+  (gnus-sum-thread-tree-false-root . "")
+  (gnus-sum-thread-tree-single-indent . "")
+  (gnus-sum-thread-tree-vertical . "│ ")
+  (gnus-sum-thread-tree-indent . "  ")
+  (gnus-sum-thread-tree-leaf-with-other . "├─")
+  (gnus-sum-thread-tree-single-leaf . "└─")
+  ;; Entrar en un grupo con todos los hilos plegados: sólo se ven las raíces
+  ;; (con asunto y `▸ '); `TAB' abre/cierra el subárbol de la raíz actual.
+  (gnus-thread-hide-subtree . t)
+  ;; Línea del resumen: marcas (siempre lo primero, Gnus fija ahí sus
+  ;; columnas), edad o fecha del artículo, árbol de hilos, autor y asunto
+  ;; (éste sólo se ve en la raíz del hilo; los hijos van con `%s' vacío).
+  ;; Columnas: %U%R%z marcas | %-10,10u&age; edad o fecha | %B árbol |
+  ;; %-18,18n autor | %s asunto (vacío en los hijos: `%s' lo pone Gnus).
+  ;; Va como cadena literal: `(var . (concat ...))' no es un par con punto
+  ;; para el lector de Lisp y leaf lo interpretaría mal.
+  (gnus-summary-line-format . "%U%R%z%-10,10u&age; %B %-18,18n %s\n")
   ;; Eweka sólo acepta artículos nuevos por su servidor de posteo aparte
   ;; (`post.eweka.nl'; la ayuda dice puerto 119, pero 563/443 también sirven).
   ;; Se usa TLS en el 563 igual que para la lectura. La entrada de
