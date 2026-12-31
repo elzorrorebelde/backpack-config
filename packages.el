@@ -43,6 +43,31 @@
   (kremvax-thread-view . 'tree)
   (kremvax-sync-interval . 2))
 
+(leaf gnus
+  :doc "Lector de correo y noticias de GNU Emacs (Usenet vía NNTP)"
+  :url "https://www.gnus.org/"
+  ;; Gnus viene incluido en Emacs: no lleva `:ensure'.
+  :setq
+  ;; Servidor Usenet principal (Eweka): NNTP sobre TLS en el puerto 563.
+  ;; Las credenciales se leen de ~/.authinfo  ->  machine news.eweka.nl
+  (gnus-select-method . '(nntp "news.eweka.nl"
+                               (nntp-port-number 563)
+                               (nntp-open-connection-function
+                                nntp-open-tls-stream)))
+  ;; Almacén local (nnml) para archivar/guardar artículos y borradores.
+  (gnus-secondary-select-methods . '((nnml "")))
+  ;; El fichero `active' de un proveedor completo trae decenas de miles de
+  ;; grupos: con `some' sólo se consultan los grupos suscritos y el arranque
+  ;; es rápido. Para explorar el catálogo completo una vez, pon `all' y usa
+  ;; `U' (gnus-browse-unsubscribed-groups) o `A A' (listar todos los grupos).
+  (gnus-read-active-file . some)
+  ;; Con `some' no hay lista de la que deducir grupos nuevos; evita que Gnus
+  ;; pregunte en cada arranque.
+  (gnus-check-new-newsgroups . nil)
+  ;; `C-c n' es prefijo de org-roam en tu config (C-c n f, C-c n l, ...).
+  :bind
+  (("C-c N" . gnus)))
+
 (leaf rustel-mode
   :load-path backpack-user-dir
   :mode ("\\.\\(?:strudel\\|rustel\\)\\'" . rustel-mode)
