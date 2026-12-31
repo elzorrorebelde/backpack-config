@@ -9,7 +9,7 @@
 (setq org-default-notes-file (expand-file-name "inbox.org" org-directory))
 (setq org-archive-location "%s_archive::") ; archivo hermano <archivo>_archive.org
 (setq org-roam-directory (file-truename "~/Documentos/roam"))
-(setq org-roam-dailies-directory "daily")
+(setq org-roam-dailies-directory "diarias")
 (setq org-noter-notes-search-path (list (file-truename "~/Documentos/org/notes/")))
 
 ;; ─── Tareas: estados TODO en español ──────────────────────────────────────
