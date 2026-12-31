@@ -30,6 +30,19 @@
   :hook
   (nov-mode-hook . visual-line-mode))
 
+(leaf kremvax
+  :doc "Cliente de Usenet/Nostr (Kremvax), front end del CLI `kremvax'"
+  :url "https://github.com/dharmatech/kremvax.el"
+  ;; Sin :ref: elpaca toma el HEAD de main en cada instalación/actualización.
+  ;; `:after' difiere el `:setq' a que kremvax.el esté cargado; sin él el
+  ;; cuerpo se evalúa antes del `defcustom' y los valores se pierden.
+  :after kremvax
+  :ensure (kremvax :host github :repo "dharmatech/kremvax.el")
+  :doctor ("kremvax" . ("CLI de Kremvax (>= 0.1.0-alpha.21)" 'required))
+  :setq
+  (kremvax-thread-view . 'tree)
+  (kremvax-sync-interval . 2))
+
 (leaf rustel-mode
   :load-path backpack-user-dir
   :mode ("\\.\\(?:strudel\\|rustel\\)\\'" . rustel-mode)
