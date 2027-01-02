@@ -87,12 +87,11 @@ Se usa como `%u&age;' en `gnus-summary-line-format'."
           gnus-sum-thread-tree-single-leaf "\\-> "))
   ;; Gnus viene incluido en Emacs: no lleva `:ensure'.
   :setq
-  ;; Servidor Usenet principal (Eweka): NNTP sobre TLS en el puerto 563.
-  ;; Las credenciales se leen de ~/.authinfo  ->  machine news.eweka.nl
-  (gnus-select-method . '(nntp "news.eweka.nl"
-                               (nntp-port-number 563)
-                               (nntp-open-connection-function
-                                nntp-open-tls-stream)))
+  ;; Servidor Usenet principal: leafnode local (127.0.0.1:1119), sin TLS ni
+  ;; credenciales. `fetchnews' (timer de systemd de usuario) sincroniza contra
+  ;; Eweka y publica los artículos que deja el cliente en out.going.
+  (gnus-select-method . '(nntp "localhost"
+                               (nntp-port-number 1119)))
   ;; Almacén local (nnml) para archivar/guardar artículos y borradores.
   (gnus-secondary-select-methods . '((nnml "")))
   ;; El fichero `active' de un proveedor completo trae decenas de miles de
@@ -128,15 +127,7 @@ Se usa como `%u&age;' en `gnus-summary-line-format'."
   ;; %-18,18n autor | %s asunto (vacío en los hijos: `%s' lo pone Gnus).
   ;; Va como cadena literal: `(var . (concat ...))' no es un par con punto
   ;; para el lector de Lisp y leaf lo interpretaría mal.
-  (gnus-summary-line-format . "%U%R%z%-10,10u&age; %B %-18,18n %s\n")
-  ;; Eweka sólo acepta artículos nuevos por su servidor de posteo aparte
-  ;; (`post.eweka.nl'; la ayuda dice puerto 119, pero 563/443 también sirven).
-  ;; Se usa TLS en el 563 igual que para la lectura. La entrada de
-  ;; ~/.authinfo  ->  machine post.eweka.nl  da las credenciales.
-  (gnus-post-method . '(nntp "post.eweka.nl"
-                             (nntp-port-number 563)
-                             (nntp-open-connection-function
-                              nntp-open-tls-stream))))
+  (gnus-summary-line-format . "%U%R%z%-10,10u&age; %B %-18,18n %s\n"))
 
 (leaf rustel-mode
   :load-path backpack-user-dir
